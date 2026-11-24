@@ -40,6 +40,9 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const rows = Array.from(list.children);
   const menu = panel.closest("#portfolio");
   const backButton = menu.querySelector(".back-button");
+  const masthead = menu.querySelector(".masthead");
+  const skills = panel.querySelector("#skills");
+  const specimen = menu.querySelector(".skills-specimen");
   const canvas = panel.querySelector(".selection-effect");
   const label = panel.querySelector(".rolling-label");
   const context = canvas.getContext("2d");
@@ -140,7 +143,14 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       row.style.visibility = "hidden";
       stopRolling = startRollingLabel(label, button.textContent.trim());
       backButton.hidden = false;
-      label.focus({ preventScroll: true });
+      if (skills.hasAttribute("data-opening")) {
+        skills.hidden = false;
+        skills.scrollTop = 0;
+        specimen.hidden = false;
+        skills.focus({ preventScroll: true });
+      } else {
+        label.focus({ preventScroll: true });
+      }
     }
 
     if (motionPreference.matches) {
@@ -228,11 +238,14 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
 
   list.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (!button || button.closest("li").inert) return;
+    if (!button || panelArrival || button.closest("li").inert) return;
     const run = ++feedbackRun;
     clearFeedback();
     panel.classList.remove("is-filled");
     activeButton = button;
+    menu.classList.add("is-detail");
+    masthead.inert = true;
+    skills.toggleAttribute("data-opening", button.getAttribute("aria-controls") === skills.id);
     const arrival = playMenuExit(button.closest("li"));
 
     function finishBlink() {
@@ -267,6 +280,9 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     heading.getBoundingClientRect();
     layout.classList.remove("reset-entrance");
     panel.classList.remove("is-returning");
+    menu.classList.remove("is-detail");
+    masthead.inert = false;
+    skills.removeAttribute("data-opening");
     panelArrival = undefined;
     background.resume();
     scheduleSpin();
@@ -300,9 +316,15 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     resize.cancel();
   }
 
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !backButton.hidden) backButton.click();
+  });
+
   backButton.addEventListener("click", async () => {
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
+    skills.hidden = true;
+    specimen.hidden = true;
     panel.classList.add("is-returning");
 
     if (!motionPreference.matches) {
