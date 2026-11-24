@@ -309,13 +309,63 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     resize.cancel();
   }
 
+  function ditherSkills() {
+    const pixelSize = 8;
+    const cellsPerSide = 40;
+    const mask = document.createElement("canvas");
+    mask.width = mask.height = cellsPerSide * pixelSize;
+    const pixels = mask.getContext("2d");
+    if (!pixels) {
+      skills.hidden = true;
+      return;
+    }
+
+    skills.inert = true;
+    const duration = 600;
+    const steps = 16;
+    // Give each cell a fixed exit step so it never reappears mid-dissolve.
+    const thresholds = Array.from({ length: cellsPerSide ** 2 }, () =>
+      Math.floor(Math.random() * steps)
+    );
+    const start = performance.now();
+    let previousStep = 0;
+
+    return new Promise(resolve => {
+      function advance(now) {
+        const step = Math.floor((now - start) / duration * steps);
+        if (step >= steps) {
+          skills.hidden = true;
+          skills.style.removeProperty("--skills-mask");
+          skills.inert = false;
+          resolve();
+          return;
+        }
+
+        if (step > previousStep) {
+          pixels.clearRect(0, 0, mask.width, mask.height);
+          thresholds.forEach((threshold, index) => {
+            if (threshold >= step) {
+              const x = index % cellsPerSide;
+              const y = Math.floor(index / cellsPerSide);
+              pixels.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+            }
+          });
+          skills.style.setProperty("--skills-mask", `url("${mask.toDataURL()}")`);
+          previousStep = step;
+        }
+        requestAnimationFrame(advance);
+      }
+      requestAnimationFrame(advance);
+    });
+  }
+
   backButton.addEventListener("click", async () => {
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
-    skills.hidden = true;
     panel.classList.add("is-returning");
 
     if (!motionPreference.matches) {
+      const dither = skills.hidden ? undefined : ditherSkills();
       const track = label.firstElementChild;
       const retract = track.animate([
         { translate: getComputedStyle(track).translate },
@@ -325,11 +375,12 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         { opacity: 1, easing: "steps(1, end)" },
         { opacity: 0, easing: "steps(1, end)" },
         { opacity: 0 }
-      ], { duration: 2 * halfBlink, iterations: 5, fill: "forwards" });
-      await Promise.allSettled([retract.finished, blink.finished]);
+      ], { duration: 2 * halfBlink, iterations: 4, fill: "forwards" });
+      await Promise.allSettled([retract.finished, blink.finished, dither]);
       blink.cancel();
     }
 
+    skills.hidden = true;
     backButton.hidden = true;
     backButton.disabled = false;
     stopRolling();

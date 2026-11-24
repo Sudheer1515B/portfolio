@@ -9,6 +9,8 @@
   color: #17110d;
   padding: clamp(1.2rem, 3.5vw, 4rem);
   font: 450 1.05rem/1.5 "Oxanium", sans-serif;
+  -webkit-mask-image: var(--skills-mask, none);
+  mask-image: var(--skills-mask, none);
   animation: skills-in 320ms ease-out both;
 }
 #skills:focus { outline: none; }

@@ -111,8 +111,8 @@
 .caption canvas {
   display: block;
   margin: calc(var(--unit) * .4) auto 0;
-  width: 30px;
-  height: 30px;
+  width: 45px;
+  height: 45px;
   image-rendering: pixelated;
 }
 .log {
