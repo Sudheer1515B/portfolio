@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intro type samples</title>
+  <link rel="stylesheet" href="./intro.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #080908; color: #f1f2ec; font: 500 1rem/1.4 "IBM Plex Mono", monospace; }
+    main { width: min(100%, 86rem); margin: auto; padding: clamp(1rem, 4vw, 4rem); }
+    h1 { font: 800 clamp(2.75rem, 6vw, 5rem)/1 "Barlow Condensed", sans-serif; margin: 0 0 .5em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1px; background: #363932; border: 1px solid #363932; }
+    .sample { container-type: inline-size; display: flex; flex-direction: column; padding: clamp(1rem, 2vw, 2rem); color: inherit; background: black; text-decoration: none; }
+    .sample:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
+    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem; }
+    header strong { font-weight: 500; }
+    header span, .play { font-size: .875rem; color: #adafa9; }
+    .specimen { --unit: clamp(1.5rem, 7cqi, 2.7rem); padding: clamp(2rem, 9cqi, 4rem) 0; text-align: center; }
+    .bar { transform: none; }
+    .wordmark { margin-top: calc(var(--unit) * .36); font: var(--title-weight) clamp(.9rem, 7.8cqi, 3rem)/1 var(--title-family), sans-serif; letter-spacing: -.035em; }
+    .play { align-self: flex-start; color: var(--signal); }
+    .sample:hover .play, .sample:focus-visible .play { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Intro type samples</h1>
+    <div class="grid">
+      <a class="sample" data-font="Oxanium" href="./index.html?font=Oxanium" aria-label="Play intro in Oxanium">
+        <header><strong>Oxanium</strong><span>ExtraBold · 800</span></header>
+        <div class="specimen" aria-hidden="true">
+          <div class="mark"><i class="bar left"></i><i class="bar middle"></i><i class="bar right"></i></div>
+          <div class="wordmark">Portfolder</div>
+        </div>
+        <span class="play">▶ Play intro</span>
+      </a>
+      <a class="sample" data-font="Orbitron" href="./index.html?font=Orbitron" aria-label="Play intro in Orbitron">
+        <header><strong>Orbitron</strong><span>ExtraBold · 800</span></header>
+        <div class="specimen" aria-hidden="true">
+          <div class="mark"><i class="bar left"></i><i class="bar middle"></i><i class="bar right"></i></div>
+          <div class="wordmark">Portfolder</div>
+        </div>
+        <span class="play">▶ Play intro</span>
+      </a>
+      <a class="sample" data-font="Tektur" href="./index.html?font=Tektur" aria-label="Play intro in Tektur">
+        <header><strong>Tektur</strong><span>ExtraBold · 800</span></header>
+        <div class="specimen" aria-hidden="true">
+          <div class="mark"><i class="bar left"></i><i class="bar middle"></i><i class="bar right"></i></div>
+          <div class="wordmark">Portfolder</div>
+        </div>
+        <span class="play">▶ Play intro</span>
+      </a>
+      <a class="sample" data-font="Michroma" href="./index.html?font=Michroma" aria-label="Play intro in Michroma">
+        <header><strong>Michroma</strong><span>Regular · 400</span></header>
+        <div class="specimen" aria-hidden="true">
+          <div class="mark"><i class="bar left"></i><i class="bar middle"></i><i class="bar right"></i></div>
+          <div class="wordmark">Portfolder</div>
+        </div>
+        <span class="play">▶ Play intro</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

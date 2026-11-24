@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rolling type samples · Portfolder</title>
+  <link rel="stylesheet" href="./intro.css">
+  <link rel="stylesheet" href="./portfolio.css">
+  <script src="./rolling-label.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      --menu-accent: #ff792c;
+      margin: 0;
+      background: #080808;
+      color: #f1f2ec;
+      font: 500 1rem/1.45 "IBM Plex Mono", monospace;
+    }
+    main { max-width: 90rem; margin: auto; padding: clamp(1.25rem, 4vw, 4rem); }
+    h1 { margin: 0 0 1.5rem; font: 400 clamp(1.5rem, 4vw, 3.5rem)/1.15 "Michroma", sans-serif; }
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap: .75rem;
+    }
+    section { min-width: 0; background: #111; padding: .75rem; }
+    h2 { margin: 0 0 .65rem; font: inherit; }
+    .sample-panel {
+      --preview-edge: 18%;
+      position: relative;
+      height: clamp(18rem, 55svh, 30rem);
+      background: linear-gradient(90deg, #232323 var(--preview-edge), var(--menu-accent) 0);
+    }
+    .sample-panel .rolling-label { left: var(--preview-edge); }
+    a {
+      display: inline-block;
+      margin-top: .75rem;
+      color: var(--menu-accent);
+      font-size: .875rem;
+      text-underline-offset: .25em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Rolling type samples</h1>
+    <div class="samples">
+      <section data-list-font="Tektur">
+        <h2>Tektur</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=Tektur" aria-label="Try Tektur in the menu">Try in menu</a>
+      </section>
+      <section data-list-font="Oxanium">
+        <h2>Oxanium</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=Oxanium" aria-label="Try Oxanium in the menu">Try in menu</a>
+      </section>
+      <section data-list-font="Orbitron">
+        <h2>Orbitron</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=Orbitron" aria-label="Try Orbitron in the menu">Try in menu</a>
+      </section>
+      <section data-list-font="Barlow Condensed">
+        <h2>Barlow Condensed</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=Barlow%20Condensed" aria-label="Try Barlow Condensed in the menu">Try in menu</a>
+      </section>
+      <section data-list-font="IBM Plex Mono">
+        <h2>IBM Plex Mono</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=IBM%20Plex%20Mono" aria-label="Try IBM Plex Mono in the menu">Try in menu</a>
+      </section>
+      <section data-list-font="Michroma">
+        <h2>Michroma</h2>
+        <div class="sample-panel"><div class="rolling-label" role="img" data-rolling-sample="Projects"></div></div>
+        <a href="./index.html?rollingFont=Michroma" aria-label="Try Michroma in the menu">Try in menu</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
