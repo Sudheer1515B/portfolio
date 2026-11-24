@@ -40,6 +40,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const rows = Array.from(list.children);
   const menu = panel.closest("#portfolio");
   const backButton = menu.querySelector(".back-button");
+  const skills = panel.querySelector("#skills");
   const canvas = panel.querySelector(".selection-effect");
   const label = panel.querySelector(".rolling-label");
   const context = canvas.getContext("2d");
@@ -140,7 +141,13 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       row.style.visibility = "hidden";
       stopRolling = startRollingLabel(label, button.textContent.trim());
       backButton.hidden = false;
-      label.focus({ preventScroll: true });
+      if (skills.hasAttribute("data-opening")) {
+        skills.hidden = false;
+        skills.scrollTop = 0;
+        skills.focus({ preventScroll: true });
+      } else {
+        label.focus({ preventScroll: true });
+      }
     }
 
     if (motionPreference.matches) {
@@ -233,6 +240,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     clearFeedback();
     panel.classList.remove("is-filled");
     activeButton = button;
+    skills.toggleAttribute("data-opening", button.getAttribute("aria-controls") === skills.id);
     const arrival = playMenuExit(button.closest("li"));
 
     function finishBlink() {
@@ -267,6 +275,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     heading.getBoundingClientRect();
     layout.classList.remove("reset-entrance");
     panel.classList.remove("is-returning");
+    skills.removeAttribute("data-opening");
     panelArrival = undefined;
     background.resume();
     scheduleSpin();
@@ -303,6 +312,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   backButton.addEventListener("click", async () => {
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
+    skills.hidden = true;
     panel.classList.add("is-returning");
 
     if (!motionPreference.matches) {

@@ -8,6 +8,7 @@
   <style>html, body { background: #000; margin: 0; }</style>
   <link rel="stylesheet" href="./intro.css">
   <link rel="stylesheet" href="./portfolio.css">
+  <link rel="stylesheet" href="./skills.css">
   <script src="./rolling-label.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./intro.js" defer></script>
@@ -35,13 +36,49 @@
         <li><button type="button">Personell Info</button></li>
         <li><button type="button">Projects</button></li>
         <li><button type="button">Experiences</button></li>
-        <li><button type="button">Skills</button></li>
+        <li><button type="button" aria-controls="skills">Skills</button></li>
         <li><button type="button">Contact</button></li>
       </ul>
       <div class="corner-square">
         <i></i><i></i><i></i><i></i>
         <canvas class="selection-effect" width="64" height="64" aria-hidden="true"></canvas>
         <div class="rolling-label" role="heading" aria-level="2" tabindex="-1" hidden></div>
+        <article id="skills" aria-labelledby="skills-title" tabindex="-1" hidden>
+          <h2 id="skills-title">SKILLS</h2>
+          <p class="lead">I build systems in C and Rust, train image restoration models in Python, and like being the person who presents what the team built.</p>
+          <section>
+            <h3>Selected work</h3>
+            <div class="result"><strong>2nd</strong><span>place in India<br>Team result · KLA wafer restoration competition</span></div>
+            <h4>Wafer image restoration</h4>
+            <p>I trained a NAFNet model to remove noise from semiconductor wafer images and double their resolution, taking a 128 × 128 inspection image to 256 × 256.</p>
+            <a href="https://github.com/Sudheer1515B/lsa-restoration-final">Wafer restoration on GitHub</a>
+            <h4>A key-value store from scratch</h4>
+            <p>I built my own log-structured merge-tree key-value store in C and Rust to explore how a database organizes writes on disk.</p>
+            <a href="https://github.com/Sudheer1515B/lsm.kv">LSM store on GitHub</a>
+          </section>
+          <section>
+            <h3>Current research</h3>
+            <h4>Two compilers, one ARM target</h4>
+            <p>When C and Rust programs do the same job, what changes in the machine code? I’m comparing what GCC and rustc generate for equivalent workloads on ARM.</p>
+          </section>
+          <section>
+            <h3>Toolkit</h3>
+            <dl>
+              <dt>Systems</dt><dd>C, Rust</dd>
+              <dt>Imaging</dt><dd>Python, NAFNet</dd>
+              <dt>Hardware</dt><dd>Embedded C, Arduino, ESP32, Verilog</dd>
+              <dt>Applications</dt><dd>Dart, Flutter</dd>
+            </dl>
+          </section>
+          <section>
+            <h3>On a team</h3>
+            <p>Public speaking is one of my strengths. At a hackathon, I’m happy to take the mic, walk someone through a technical decision, and field questions. I read widely and love when a conversation lands on a subject I didn’t expect.</p>
+          </section>
+          <section>
+            <h3>Off the clock</h3>
+            <p>I play piano and guitar, and spend plenty of time with games. Bungie’s <em>Marathon</em> inspired the sharp geometry, punchy colors and motion on this site.</p>
+          </section>
+        </article>
       </div>
     </div>
     <button class="back-button" type="button" aria-label="Back to portfolio menu" hidden></button>
