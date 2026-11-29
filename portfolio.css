@@ -227,8 +227,9 @@
   color: #f1f2ec;
   font: 500 min(.9vw, 2.7svh, .95rem)/1 "IBM Plex Mono", monospace;
 }
-.ascii-logo[data-section-logo="personnel"] span,
+.ascii-logo[data-section-logo="personnel"] span:not(.ascii-apex),
 .ascii-logo[data-section-logo="skills"] { color: var(--menu-orange); }
+.ascii-logo .ascii-apex { position: relative; top: .32em; }
 .ascii-logo[data-section-logo="experiences"] { color: #a875ff; }
 #portfolio > .ascii-logo {
   position: absolute;

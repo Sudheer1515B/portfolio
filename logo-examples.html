@@ -122,9 +122,11 @@
         id: "alterra",
         title: "Alterra",
         game: "Subnautica",
+        asciiSource: "alterraFull",
+        asciiApex: "^",
         colors: [[0, 0, 0], [255, 138, 6]],
         pixelColumns: 44,
-        asciiColumns: 56,
+        asciiColumns: 57,
         zoom: 5,
         minimumAlpha: 112
       },
@@ -237,6 +239,7 @@
         : asciiSource;
       const asciiRows = sampleLogo(asciiArt, example.asciiColumns, .6, example)
         .map(row => row.map(tone => tone < 0 ? " " : "#+"[tone]).join("").trimEnd());
+      if (example.asciiApex) asciiRows[0] = asciiRows[0].replace("#", example.asciiApex);
       if (example.asciiSubtitle) {
         const padding = Math.floor((example.asciiColumns - example.asciiSubtitle.length) / 2);
         asciiRows.push("", " ".repeat(padding) + example.asciiSubtitle);
