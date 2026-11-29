@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel and ASCII logos · Portfolder</title>
+  <link rel="stylesheet" href="./intro.css">
+  <style>
+    body {
+      margin: 0;
+      background: #080808;
+      color: #f1f2ec;
+      font: 500 1rem/1.45 "IBM Plex Mono", monospace;
+    }
+    main { width: min(94%, 75rem); margin-inline: auto; padding-block: clamp(1.5rem, 5vw, 4rem); }
+    h1, h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; }
+    h1 { font-size: clamp(3rem, 8vw, 6.5rem); line-height: .9; text-transform: uppercase; }
+    .studies { display: grid; gap: 1.25rem; margin-top: 2rem; }
+    .study {
+      padding: clamp(.85rem, 2.2vw, 1.5rem);
+      border: 1px solid #40413b;
+      border-top: 2px solid #ff792c;
+      background: #10110f;
+    }
+    .study h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1; }
+    .source { margin: .4rem 0 1rem; color: #b6b8ae; font-size: .875rem; }
+    .previews { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem; }
+    .previews[hidden] { display: none; }
+    figure { display: flex; flex-direction: column; margin: 0; min-width: 0; }
+    figcaption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem 1rem;
+      margin-bottom: .4rem;
+      font-size: .875rem;
+    }
+    figcaption a { color: #ff9e67; text-underline-offset: .2em; }
+    figcaption a:focus-visible { outline: 2px solid #fff; outline-offset: .2rem; }
+    .sample { flex: 1; min-block-size: 9rem; padding: clamp(.7rem, 2vw, 1.4rem); }
+    .pixel-sample {
+      display: grid;
+      place-items: center;
+      background: #f1f2ec;
+    }
+    canvas {
+      display: block;
+      width: var(--display-width);
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @supports (width: round(down, 100%, 20px)) {
+      canvas { width: round(down, min(var(--display-width), 100%), var(--grid-width)); }
+    }
+    .ascii-sample {
+      display: flex;
+      overflow: auto;
+      background: #070907;
+      color: #e8f0df;
+    }
+    pre {
+      margin: auto;
+      font: 500 clamp(.63rem, 1.05vw, .77rem)/1 "IBM Plex Mono", monospace;
+    }
+    .error { color: #ff9e67; }
+    @media (max-width: 44rem) {
+      .previews { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pixel and ASCII logos</h1>
+    <div class="studies"></div>
+    <noscript><p>Enable JavaScript to render the previews and downloads.</p></noscript>
+  </main>
+  <template id="study">
+    <article class="study">
+      <h2></h2>
+      <p class="source"></p>
+      <div class="previews">
+        <figure>
+          <figcaption>Pixel <a class="download-png" hidden>Download PNG</a></figcaption>
+          <div class="sample pixel-sample"><canvas width="1" height="1" role="img"></canvas></div>
+        </figure>
+        <figure>
+          <figcaption>ASCII <a class="download-ascii" hidden>Download ASCII</a></figcaption>
+          <div class="sample ascii-sample"><pre></pre></div>
+        </figure>
+      </div>
+      <p class="error" hidden>Couldn’t load this logo.</p>
+    </article>
+  </template>
+  <script src="./assets/logo-example-sources.js"></script>
+  <script>
+    const examples = [
+      {
+        id: "aperture",
+        title: "Aperture Science",
+        game: "Portal",
+        asciiSource: "apertureFull",
+        colors: [[0, 153, 255]],
+        pixelColumns: 42,
+        asciiColumns: 56,
+        zoom: 5,
+        minimumAlpha: 105
+      },
+      {
+        id: "arasaka",
+        title: "Arasaka",
+        game: "Cyberpunk 2077",
+        colors: [[0, 0, 0]],
+        pixelColumns: 44,
+        asciiColumns: 54,
+        zoom: 5,
+        minimumAlpha: 115
+      },
+      {
+        id: "alterra",
+        title: "Alterra",
+        game: "Subnautica",
+        colors: [[0, 0, 0], [255, 138, 6]],
+        pixelColumns: 44,
+        asciiColumns: 56,
+        zoom: 5,
+        minimumAlpha: 112
+      },
+      {
+        id: "atlas",
+        title: "Atlas Corporation",
+        game: "Call of Duty: Advanced Warfare",
+        colors: [[43, 40, 37], [255, 38, 38]],
+        pixelColumns: 160,
+        asciiColumns: 88,
+        asciiSubtitle: "C O R P O R A T I O N",
+        zoom: 2,
+        minimumAlpha: 75
+      }
+    ];
+
+    function isolateLogo(image) {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const { data } = pixels;
+      let left = canvas.width;
+      let top = canvas.height;
+      let right = -1;
+      let bottom = -1;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+        const darkestChannel = Math.min(data[i], data[i + 1], data[i + 2]);
+        if (alpha < 128 || darkestChannel >= 170) {
+          data[i + 3] = 0;
+          continue;
+        }
+        const x = (i / 4) % canvas.width;
+        const y = Math.floor(i / 4 / canvas.width);
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+
+      if (right < left) throw new Error("The logo image has no foreground pixels.");
+      context.putImageData(pixels, 0, 0);
+      return { canvas, left, top, width: right - left + 1, height: bottom - top + 1 };
+    }
+
+    function sampleLogo(art, columns, rowRatio, example) {
+      const rows = Math.max(1, Math.round(columns * art.height / art.width * rowRatio));
+      const canvas = document.createElement("canvas");
+      canvas.width = columns;
+      canvas.height = rows;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.imageSmoothingQuality = "high";
+      context.drawImage(art.canvas, art.left, art.top, art.width, art.height, 0, 0, columns, rows);
+      const { data } = context.getImageData(0, 0, columns, rows);
+
+      return Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => {
+        const i = 4 * (y * columns + x);
+        if (data[i + 3] < example.minimumAlpha) return -1;
+        const chroma = Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
+        if (example.colors.length === 1 || chroma < 55) return 0;
+
+        let tone = 0;
+        let closest = Infinity;
+        for (const [index, [red, green, blue]] of example.colors.entries()) {
+          const distance = (data[i] - red) ** 2 + (data[i + 1] - green) ** 2 + (data[i + 2] - blue) ** 2;
+          if (distance < closest) {
+            closest = distance;
+            tone = index;
+          }
+        }
+        return tone;
+      }));
+    }
+
+    async function loadLogo(id) {
+      const image = new Image();
+      image.src = logoExampleSources[id];
+      await image.decode();
+      return isolateLogo(image);
+    }
+
+    async function renderLogo(card, example) {
+      const art = await loadLogo(example.id);
+
+      const canvas = card.querySelector("canvas");
+      const pixels = sampleLogo(art, example.pixelColumns, 1, example);
+      const { zoom } = example;
+      canvas.width = example.pixelColumns * zoom;
+      canvas.height = pixels.length * zoom;
+      canvas.style.setProperty("--grid-width", example.pixelColumns + "px");
+      canvas.style.setProperty("--display-width", canvas.width + "px");
+      canvas.setAttribute("aria-label", example.title + " pixel logo");
+
+      const context = canvas.getContext("2d");
+      const swatches = example.colors.map(color => `rgb(${color.join(", ")})`);
+      pixels.forEach((row, y) => row.forEach((tone, x) => {
+        if (tone < 0) return;
+        context.fillStyle = swatches[tone];
+        context.fillRect(x * zoom, y * zoom, zoom, zoom);
+      }));
+
+      // Atlas's small subtitle is more readable as plain letters at this scale.
+      const asciiSource = example.asciiSource ? await loadLogo(example.asciiSource) : art;
+      const asciiArt = example.asciiSubtitle
+        ? { ...asciiSource, height: Math.round(asciiSource.height * .79) }
+        : asciiSource;
+      const asciiRows = sampleLogo(asciiArt, example.asciiColumns, .6, example)
+        .map(row => row.map(tone => tone < 0 ? " " : "#+"[tone]).join("").trimEnd());
+      if (example.asciiSubtitle) {
+        const padding = Math.floor((example.asciiColumns - example.asciiSubtitle.length) / 2);
+        asciiRows.push("", " ".repeat(padding) + example.asciiSubtitle);
+      }
+      const ascii = asciiRows.join("\n");
+      card.querySelector("pre").textContent = ascii;
+
+      const png = card.querySelector(".download-png");
+      png.href = canvas.toDataURL("image/png");
+      png.download = example.id + "-pixels.png";
+      png.hidden = false;
+
+      const text = card.querySelector(".download-ascii");
+      text.href = "data:text/plain;charset=utf-8," + encodeURIComponent(ascii + "\n");
+      text.download = example.id + "-ascii.txt";
+      text.hidden = false;
+    }
+
+    const grid = document.querySelector(".studies");
+    const template = document.querySelector("#study");
+    for (const example of examples) {
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.querySelector("h2").textContent = example.title;
+      card.querySelector(".source").textContent = example.game;
+      grid.append(card);
+      renderLogo(card, example).catch(() => {
+        card.querySelector(".previews").hidden = true;
+        card.querySelector(".error").hidden = false;
+      });
+    }
+  </script>
+</body>
+</html>

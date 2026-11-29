@@ -16,6 +16,10 @@ function showPortfolio() {
   square.dataset.listFont = params.get("rollingFont") || "Orbitron";
   intro.remove();
 
+  for (const mark of document.querySelectorAll("#portfolio > [data-section-logo]")) {
+    document.getElementById(mark.dataset.sectionLogo).prepend(mark.cloneNode(true));
+  }
+
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
   const background = startBackgroundPatches(document.querySelector(".background-grid"), motionPreference);
   const easing = getComputedStyle(corners[first]).getPropertyValue("--ease").trim();
@@ -40,12 +44,10 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const rows = Array.from(list.children);
   const menu = panel.closest("#portfolio");
   const backButton = menu.querySelector(".back-button");
-  const skills = panel.querySelector("#skills");
   const canvas = panel.querySelector(".selection-effect");
   const label = panel.querySelector(".rolling-label");
   const context = canvas.getContext("2d");
   const styles = getComputedStyle(canvas);
-  const orange = styles.getPropertyValue("--menu-accent").trim();
   const panelEasing = styles.getPropertyValue("--ease").trim();
   const exitEasing = styles.getPropertyValue("--exit-ease").trim();
   const halfBlink = 85;
@@ -58,7 +60,10 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   let feedbackRun = 0;
   let activeButton;
   let selectedButton;
+  let selectedContent;
   let stopRolling;
+  let rippleOrigin;
+  let finishRipple;
   let timer;
 
   function drawFrame(frame) {
@@ -71,7 +76,9 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     clearSquare();
-    context.fillStyle = orange;
+    const frameStyle = getComputedStyle(canvas);
+    const accent = frameStyle.getPropertyValue("--menu-accent").trim();
+    context.fillStyle = accent;
 
     if (frame === 0) {
       const rim = 4;
@@ -87,7 +94,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       }
     } else if (frame === 1) {
       context.fillRect(0, 0, width, height);
-      context.fillStyle = "#fff";
+      context.fillStyle = accent === frameStyle.getPropertyValue("--contact-white").trim() ? "#080808" : "#fff";
       const center = Math.floor(width / 2);
       const markTop = Math.floor((height - 43) / 2);
       context.fillRect(center - 5, markTop, 10, 18);
@@ -141,10 +148,10 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       row.style.visibility = "hidden";
       stopRolling = startRollingLabel(label, button.textContent.trim());
       backButton.hidden = false;
-      if (skills.hasAttribute("data-opening")) {
-        skills.hidden = false;
-        skills.scrollTop = 0;
-        skills.focus({ preventScroll: true });
+      if (selectedContent) {
+        selectedContent.hidden = false;
+        selectedContent.scrollTop = 0;
+        selectedContent.focus({ preventScroll: true });
       } else {
         label.focus({ preventScroll: true });
       }
@@ -240,7 +247,22 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     clearFeedback();
     panel.classList.remove("is-filled");
     activeButton = button;
-    skills.toggleAttribute("data-opening", button.getAttribute("aria-controls") === skills.id);
+    const contentId = button.getAttribute("aria-controls");
+    selectedContent = contentId ? document.getElementById(contentId) : undefined;
+    selectedContent?.setAttribute("data-opening", "");
+    if (!panelArrival && button.dataset.accent) {
+      rippleOrigin = {
+        fromRight: Math.random() < .5,
+        fromBottom: Math.random() < .5
+      };
+      finishRipple = playAccentRipple(menu, {
+        accent: button.dataset.accent,
+        origin: rippleOrigin,
+        targets: [button],
+        corners: panel.querySelectorAll("i"),
+        motionPreference
+      });
+    }
     const arrival = playMenuExit(button.closest("li"));
 
     function finishBlink() {
@@ -275,7 +297,8 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     heading.getBoundingClientRect();
     layout.classList.remove("reset-entrance");
     panel.classList.remove("is-returning");
-    skills.removeAttribute("data-opening");
+    selectedContent?.removeAttribute("data-opening");
+    selectedContent = undefined;
     panelArrival = undefined;
     background.resume();
     scheduleSpin();
@@ -309,18 +332,18 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     resize.cancel();
   }
 
-  function ditherSkills() {
+  function ditherContent(content) {
     const pixelSize = 8;
     const cellsPerSide = 40;
     const mask = document.createElement("canvas");
     mask.width = mask.height = cellsPerSide * pixelSize;
     const pixels = mask.getContext("2d");
     if (!pixels) {
-      skills.hidden = true;
+      content.hidden = true;
       return;
     }
 
-    skills.inert = true;
+    content.inert = true;
     const duration = 600;
     const steps = 16;
     // Give each cell a fixed exit step so it never reappears mid-dissolve.
@@ -334,9 +357,9 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       function advance(now) {
         const step = Math.floor((now - start) / duration * steps);
         if (step >= steps) {
-          skills.hidden = true;
-          skills.style.removeProperty("--skills-mask");
-          skills.inert = false;
+          content.hidden = true;
+          menu.style.removeProperty("--content-mask");
+          content.inert = false;
           resolve();
           return;
         }
@@ -350,7 +373,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
               pixels.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
             }
           });
-          skills.style.setProperty("--skills-mask", `url("${mask.toDataURL()}")`);
+          menu.style.setProperty("--content-mask", `url("${mask.toDataURL()}")`);
           previousStep = step;
         }
         requestAnimationFrame(advance);
@@ -363,9 +386,18 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
     panel.classList.add("is-returning");
+    if (rippleOrigin) {
+      finishRipple?.();
+      finishRipple = playAccentRipple(menu, {
+        accent: "--menu-orange",
+        origin: rippleOrigin,
+        targets: [panel, backButton],
+        motionPreference
+      });
+    }
 
     if (!motionPreference.matches) {
-      const dither = skills.hidden ? undefined : ditherSkills();
+      const dither = selectedContent ? ditherContent(selectedContent) : undefined;
       const track = label.firstElementChild;
       const retract = track.animate([
         { translate: getComputedStyle(track).translate },
@@ -380,7 +412,10 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       blink.cancel();
     }
 
-    skills.hidden = true;
+    finishRipple?.();
+    finishRipple = undefined;
+    rippleOrigin = undefined;
+    if (selectedContent) selectedContent.hidden = true;
     backButton.hidden = true;
     backButton.disabled = false;
     stopRolling();
@@ -397,6 +432,126 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
       }, clearSquare);
     });
   });
+}
+
+function playAccentRipple(menu, { accent, origin, targets, corners = [], motionPreference }) {
+  const color = `var(${accent})`;
+
+  function applyAccent() {
+    if (accent === "--menu-orange") menu.style.removeProperty("--menu-accent");
+    else menu.style.setProperty("--menu-accent", color);
+  }
+
+  if (motionPreference.matches) {
+    applyAccent();
+    return;
+  }
+
+  const duration = 310;
+  const rowHeight = 14;
+  const jitter = 3;
+  const offsets = [];
+  const padding = (jitter + 1) * rowHeight;
+  const { fromRight, fromBottom } = origin;
+  const clipStart = fromRight ? "100%" : "0%";
+  const direction = fromRight ? -1 : 1;
+  const remainingCorners = new Set(corners);
+  menu.classList.add("is-rippling");
+  menu.style.setProperty("--ripple-color", color);
+  for (const target of targets) target.classList.add("has-ripple");
+
+  function finish() {
+    if (frame === null) return;
+    cancelAnimationFrame(frame);
+    frame = null;
+    applyAccent();
+    menu.classList.remove("is-rippling");
+    menu.style.removeProperty("--ripple-color");
+    menu.style.removeProperty("--ripple-clip");
+    menu.style.removeProperty("--ripple-sides");
+    for (const target of targets) {
+      target.classList.remove("has-ripple");
+      target.style.removeProperty("--ripple-clip");
+    }
+    for (const corner of corners) corner.style.removeProperty("--menu-accent");
+  }
+
+  function measureClip(bounds, rows) {
+    if (!bounds.width || !bounds.height) return "inset(0 100% 0 0)";
+    const points = [`${clipStart} 0`];
+    for (const { edge, top, bottom } of rows) {
+      const start = Math.max(top, bounds.top);
+      const end = Math.min(bottom, bounds.bottom);
+      if (start >= end) continue;
+      const x = Math.max(0, Math.min(100, 100 * (edge - bounds.left) / bounds.width));
+      points.push(`${x}% ${100 * (start - bounds.top) / bounds.height}%`,
+        `${x}% ${100 * (end - bounds.top) / bounds.height}%`);
+    }
+    points.push(`${clipStart} 100%`);
+    return `polygon(${points.join(", ")})`;
+  }
+
+  const started = performance.now();
+  let frame = requestAnimationFrame(advance);
+  function advance(now) {
+    const progress = (now - started) / duration;
+    if (progress >= 1 || motionPreference.matches) {
+      finish();
+      return;
+    }
+
+    const area = menu.getBoundingClientRect();
+    const originX = fromRight ? area.right : area.left;
+    const originY = fromBottom ? area.bottom : area.top;
+    const radius = (Math.hypot(area.width, area.height) + 2 * padding) * progress - padding;
+    const rows = Array.from({ length: Math.ceil(area.height / rowHeight) }, (_, index) => {
+      // Give each row a random offset that holds for the whole sweep.
+      offsets[index] ??= Math.floor(Math.random() * (2 * jitter + 1)) - jitter;
+      const top = area.top + index * rowHeight;
+      const bottom = Math.min(top + rowHeight, area.bottom);
+      const verticalDistance = Math.abs(originY - (top + bottom) / 2);
+      let distance = 0;
+      if (radius > verticalDistance) {
+        const columns = Math.round(Math.sqrt(radius ** 2 - verticalDistance ** 2) / rowHeight);
+        distance = Math.max(0, columns + offsets[index]) * rowHeight;
+      }
+      return { edge: originX + direction * distance, top, bottom };
+    });
+    const clips = targets.map(target => measureClip(target.getBoundingClientRect(), rows));
+    const reachedCorners = [...remainingCorners].filter(corner => {
+      const bounds = corner.getBoundingClientRect();
+      const row = rows[Math.floor((bounds.top + bounds.height / 2 - area.top) / rowHeight)];
+      const centerX = bounds.left + bounds.width / 2;
+      return row && row.edge !== originX && direction * (row.edge - centerX) >= 0;
+    });
+
+    // Raise each pixel's top face and connect it to its position on the surface.
+    const topFaces = [];
+    const sideFaces = [];
+    const liftEnvelope = Math.min(1, progress * 5, (1 - progress) * 5);
+    rows.forEach(({ edge, top }, index) => {
+      const size = [6, 10, 8, 5][index % 4];
+      const x = Math.round(edge - area.left) - (fromRight ? 0 : size);
+      if (edge === originX || x + size <= 0 || x >= area.width) return;
+      const y = Math.round(top - area.top + (rowHeight - size) / 2);
+      const lift = Math.max(1, Math.round(size * liftEnvelope));
+      const faceX = x + 2;
+      const faceY = y - lift;
+      topFaces.push(`M${faceX} ${faceY}h${size}v${size}h-${size}Z`);
+      sideFaces.push(`M${x} ${y}L${faceX} ${faceY}v${size}h${size}L${x + size} ${y + size}H${x}Z`);
+    });
+    const emptyClip = "inset(0 100% 0 0)";
+    menu.style.setProperty("--ripple-clip", topFaces.length ? `path("${topFaces.join(" ")}")` : emptyClip);
+    menu.style.setProperty("--ripple-sides", sideFaces.length ? `path("${sideFaces.join(" ")}")` : emptyClip);
+    targets.forEach((target, index) => target.style.setProperty("--ripple-clip", clips[index]));
+    for (const corner of reachedCorners) {
+      corner.style.setProperty("--menu-accent", color);
+      remainingCorners.delete(corner);
+    }
+    frame = requestAnimationFrame(advance);
+  }
+
+  return finish;
 }
 
 function startBackgroundPatches(layer, motionPreference) {
