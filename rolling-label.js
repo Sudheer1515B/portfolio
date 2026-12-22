@@ -1,5 +1,5 @@
 function startRollingLabel(viewport, label) {
-  const pixelsPerSecond = 68;
+  const pixelsPerSecond = 46;
   const track = document.createElement("div");
   track.className = "rolling-track";
   track.setAttribute("aria-hidden", "true");
