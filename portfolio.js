@@ -51,11 +51,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const panelEasing = styles.getPropertyValue("--ease").trim();
   const exitEasing = styles.getPropertyValue("--exit-ease").trim();
   const footer = menu.querySelector(".menu-footer");
-  const tick = setupSound(footer.querySelector(".sound"));
-  for (const row of rows) {
-    row.addEventListener("pointerenter", () => tick(710));
-    row.addEventListener("focusin", () => tick(710));
-  }
   const halfBlink = 60;
   const phaseCount = 6;
   const menuExitDuration = 450;
@@ -152,7 +147,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     selectedContent.scrollTop = 0;
     selectedContent.focus({ preventScroll: true });
     stopLogoMotion = startLogoMotion(menu, selectedContent, motionPreference);
-    tick(460);
     if (!motionPreference.matches) {
       const blocks = selectedContent.querySelectorAll(":scope > :not(.ascii-logo)");
       blocks.forEach((block, index) => {
@@ -227,7 +221,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   list.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button || panelArrival || button.closest("li").inert) return;
-    tick(240);
     clearFeedback();
     panel.classList.remove("is-filled");
     activeButton = button;
@@ -368,7 +361,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   backButton.addEventListener("click", async () => {
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
-    tick(280);
     panel.classList.add("is-returning");
     stopLogoMotion?.();
     stopLogoMotion = undefined;
@@ -625,39 +617,4 @@ function startBackgroundPatches(layer, motionPreference) {
   }
 
   return { fadeOut, resume };
-}
-
-// A short, pitched pulse for navigation. Audio starts on explicit opt-in.
-function setupSound(button) {
-  if (!window.AudioContext) {
-    button.hidden = true;
-    return () => {};
-  }
-
-  let audio;
-  let enabled = false;
-  function tick(frequency) {
-    if (!enabled) return;
-    const now = audio.currentTime;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(frequency, now);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * .55, now + .055);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(.065, now + .003);
-    gain.gain.exponentialRampToValueAtTime(.0001, now + .075);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + .08);
-  }
-
-  button.addEventListener("click", () => {
-    audio ??= new AudioContext();
-    enabled = !enabled;
-    button.setAttribute("aria-pressed", String(enabled));
-    button.querySelector("span").textContent = enabled ? "On" : "Off";
-    if (enabled) audio.resume().then(() => tick(940));
-  });
-  return tick;
 }

@@ -126,8 +126,7 @@ body::after {
   text-transform: uppercase;
   text-shadow: var(--bloom);
 }
-.sound[hidden] { display: none; }
-.menu-footer a, .sound {
+.menu-footer a {
   display: flex;
   align-items: center;
   color: inherit;
@@ -136,16 +135,7 @@ body::after {
   gap: .7em;
 }
 .menu-footer a span { font-size: 1.6em; line-height: .6; }
-.sound {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  text-transform: inherit;
-}
-.sound span { color: #bdb9b6; }
-.sound[aria-pressed="true"] span,
-.menu-footer :is(button, a):is(:hover, :focus-visible) { color: var(--menu-orange); }
+.menu-footer a:is(:hover, :focus-visible) { color: var(--menu-orange); }
 .corner-square > .rolling-label {
   color: var(--phosphor);
   font-weight: 700;
