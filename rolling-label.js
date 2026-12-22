@@ -1,15 +1,19 @@
 function startRollingLabel(viewport, label) {
-  const pixelsPerSecond = 40;
+  const pixelsPerSecond = 68;
   const track = document.createElement("div");
   track.className = "rolling-track";
   track.setAttribute("aria-hidden", "true");
   const cycle = document.createElement("div");
   cycle.className = "rolling-cycle";
 
-  for (const character of label) {
-    const letter = document.createElement("span");
-    letter.textContent = character;
-    cycle.append(letter);
+  if (viewport.hasAttribute("data-rolling-sample")) {
+    for (const character of label) {
+      const letter = document.createElement("span");
+      letter.textContent = character;
+      cycle.append(letter);
+    }
+  } else {
+    cycle.textContent = label;
   }
   track.append(cycle);
   viewport.replaceChildren(track);

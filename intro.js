@@ -5,7 +5,7 @@ const log = intro.querySelector(".log");
 const title = intro.querySelector("h1");
 const spinner = intro.querySelector("canvas");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const introPlaybackRate = 0.85;
+const introPlaybackRate = 1.1;
 const introStyles = getComputedStyle(intro);
 const movementEasing = introStyles.getPropertyValue("--ease").trim();
 const exitEasing = introStyles.getPropertyValue("--exit-ease").trim();
@@ -35,7 +35,7 @@ function report(message) {
 function rotateLine(frame) {
   const ctx = spinner.getContext("2d");
   ctx.clearRect(0, 0, 15, 15);
-  ctx.fillStyle = "#d4ff36";
+  ctx.fillStyle = introStyles.color;
   const angle = frame * Math.PI / 8;
   for (let i = -6; i <= 6; i++) {
     ctx.fillRect(7 + Math.round(i * Math.cos(angle)), 7 + Math.round(i * Math.sin(angle)), 1, 1);
@@ -50,7 +50,8 @@ async function playIntro() {
   });
   title.replaceChildren(...letters);
   intro.hidden = false;
-  await wait(240 / introPlaybackRate);
+  if (reducedMotion) return;
+  await wait(180 / introPlaybackRate);
   report("BOOT / Portfolder online");
   report(`DISPLAY / Viewport ${intro.clientWidth} × ${intro.clientHeight}`);
 
@@ -123,9 +124,9 @@ async function playIntro() {
     log.hidden = true;
     spinner.hidden = true;
     spinner.style.visibility = "hidden";
-    await animateIntro(intro, reducedMotion ? [{ opacity: 1 }, { opacity: 0 }] : [
+    await animateIntro(assembly, reducedMotion ? [{ opacity: 1 }, { opacity: 0 }] : [
       { transform: "translateX(0)" },
-      { transform: "translateX(100%)" }
+      { transform: "translateX(65vw)" }
     ], {
       duration: reducedMotion ? 330 : 560,
       easing: reducedMotion ? movementEasing : exitEasing,

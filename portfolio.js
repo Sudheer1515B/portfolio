@@ -13,7 +13,7 @@ function showPortfolio() {
   });
   const params = new URLSearchParams(location.search);
   list.dataset.listFont = params.get("list") || "Tektur";
-  square.dataset.listFont = params.get("rollingFont") || "Orbitron";
+  square.dataset.listFont = params.get("rollingFont") || "Tektur";
   intro.remove();
 
   for (const mark of document.querySelectorAll("#portfolio > [data-section-logo]")) {
@@ -34,7 +34,7 @@ function showPortfolio() {
         corner.animate([{ rotate: "0deg" }, { rotate: turn }], { duration: 1050, easing });
       }
       scheduleSpin();
-    }, 1150 + Math.random() * 1050);
+    }, 650 + Math.random() * 850);
   }
   enableSelectionFeedback(list, heading, square, motionPreference, background, scheduleSpin);
   scheduleSpin();
@@ -50,14 +50,19 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const styles = getComputedStyle(canvas);
   const panelEasing = styles.getPropertyValue("--ease").trim();
   const exitEasing = styles.getPropertyValue("--exit-ease").trim();
-  const halfBlink = 85;
+  const footer = menu.querySelector(".menu-footer");
+  const transfer = menu.querySelector(".transfer");
+  const tick = setupSound(footer.querySelector(".sound"));
+  for (const row of rows) {
+    row.addEventListener("pointerenter", () => tick(710));
+    row.addEventListener("focusin", () => tick(710));
+  }
+  const halfBlink = 60;
   const phaseCount = 6;
-  const blinkDuration = phaseCount * halfBlink;
   const menuExitDuration = 450;
-  const frameDuration = 150;
+  const frameDuration = 105;
   const menuAnimations = [];
   let panelArrival;
-  let feedbackRun = 0;
   let activeButton;
   let selectedButton;
   let selectedContent;
@@ -141,43 +146,28 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   function finishPanel(button) {
     panel.classList.add("is-filled");
     clearFeedback();
-    const row = button.closest("li");
-    row.inert = true;
     selectedButton = button;
-
-    function revealLabel() {
-      row.style.visibility = "hidden";
-      stopRolling = startRollingLabel(label, button.textContent.trim());
-      backButton.hidden = false;
-      if (selectedContent) {
-        selectedContent.hidden = false;
-        selectedContent.scrollTop = 0;
-        selectedContent.focus({ preventScroll: true });
-        stopLogoMotion = startLogoMotion(menu, selectedContent, motionPreference);
-      } else {
-        label.focus({ preventScroll: true });
-      }
+    stopRolling = startRollingLabel(label, button.textContent.trim());
+    backButton.hidden = false;
+    selectedContent.hidden = false;
+    selectedContent.scrollTop = 0;
+    selectedContent.focus({ preventScroll: true });
+    stopLogoMotion = startLogoMotion(menu, selectedContent, motionPreference);
+    tick(460);
+    if (!motionPreference.matches) {
+      const blocks = selectedContent.querySelectorAll(":scope > :not(.ascii-logo)");
+      blocks.forEach((block, index) => {
+        block.animate([
+          { clipPath: "inset(0 100% 0 0)", opacity: 0 },
+          { clipPath: "inset(0 0 0 0)", opacity: 1 }
+        ], { duration: 340, delay: index * 85, easing: panelEasing, fill: "backwards" });
+      });
     }
-
-    if (motionPreference.matches) {
-      revealLabel();
-      return;
-    }
-
-    const distance = panel.getBoundingClientRect().left - row.getBoundingClientRect().left + 1;
-    const slide = row.animate([{ translate: "0 0" }, { translate: `${distance}px 0` }], {
-      duration: menuExitDuration,
-      easing: exitEasing,
-      fill: "forwards"
-    });
-    menuAnimations.push(slide);
-    slide.finished.then(revealLabel, revealLabel);
   }
 
   function playSquareFeedback(frames, finish) {
     if (motionPreference.matches) {
-      drawFrame(1);
-      timer = setTimeout(finish, frames.length * frameDuration);
+      finish();
       return;
     }
 
@@ -208,51 +198,50 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     return Promise.allSettled(moves);
   }
 
-  function playMenuExit(selectedRow) {
-    if (panelArrival) return panelArrival;
+  async function playMenuExit(button) {
+    footer.style.visibility = "hidden";
     const reduce = motionPreference.matches;
-    panelArrival = expandPanel(reduce);
     background.fadeOut(menuExitDuration);
-
+    const expansion = expandPanel(reduce);
+    heading.style.visibility = "hidden";
+    for (const row of rows) row.inert = true;
     if (reduce) {
-      heading.style.visibility = "hidden";
-    } else {
-      menuAnimations.push(heading.animate({
-        opacity: [1, 0, 1, 0],
-        visibility: ["visible", "visible", "visible", "hidden"],
-        easing: "steps(1, end)"
-      }, { duration: 225, fill: "forwards" }));
+      panel.classList.add("corners-faded");
+      for (const row of rows) row.style.visibility = "hidden";
+      return;
     }
 
-    const selectedIndex = rows.indexOf(selectedRow);
-    rows.forEach((row, index) => {
-      if (index === selectedIndex) return;
-      row.inert = true;
-      if (reduce) {
-        row.style.visibility = "hidden";
-      } else {
-        const destination = index < selectedIndex ? "-100vw 0" : "0 100vh";
-        menuAnimations.push(row.animate([{ translate: "0 0" }, { translate: destination }], {
-          duration: menuExitDuration,
-          easing: exitEasing,
-          fill: "forwards"
-        }));
-      }
-    });
-    return panelArrival;
+    const flights = rows.map((row, index) => row.animate([
+      { translate: "0 0" },
+      { translate: "105vw 0" }
+    ], {
+      duration: menuExitDuration,
+      delay: 150 + index * 62,
+      easing: exitEasing,
+      fill: "forwards"
+    }));
+    menuAnimations.push(...flights);
+    await Promise.allSettled([expansion, ...flights.map(flight => flight.finished)]);
+    panel.classList.add("corners-faded");
+    transfer.querySelector("span").textContent = button.textContent.trim();
+    transfer.hidden = false;
+    tick(960);
+    const readout = transfer.getAnimations({ subtree: true });
+    await Promise.allSettled(readout.map(animation => animation.finished));
+    transfer.hidden = true;
   }
 
   list.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (!button || button.closest("li").inert) return;
-    const run = ++feedbackRun;
+    if (!button || panelArrival || button.closest("li").inert) return;
+    tick(240);
     clearFeedback();
     panel.classList.remove("is-filled");
     activeButton = button;
     const contentId = button.getAttribute("aria-controls");
     selectedContent = contentId ? document.getElementById(contentId) : undefined;
     selectedContent?.setAttribute("data-opening", "");
-    if (!panelArrival && button.dataset.accent) {
+    if (button.dataset.accent) {
       rippleOrigin = {
         fromRight: Math.random() < .5,
         fromBottom: Math.random() < .5
@@ -265,20 +254,18 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         motionPreference
       });
     }
-    const arrival = playMenuExit(button.closest("li"));
+    panelArrival = playMenuExit(button);
 
     function finishBlink() {
-      clearFeedback();
-      arrival.then(() => {
-        if (run !== feedbackRun) return;
-        panel.classList.add("corners-faded");
+      button.dataset.feedback = "on";
+      panelArrival.then(() => {
         playSquareFeedback([0, 1, 2], () => finishPanel(button));
       });
     }
 
     if (motionPreference.matches) {
       button.dataset.feedback = "on";
-      timer = setTimeout(finishBlink, blinkDuration);
+      finishPanel(button);
       return;
     }
 
@@ -291,6 +278,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     layout.classList.add("reset-entrance");
     for (const animation of menuAnimations.splice(0)) animation.cancel();
     heading.style.removeProperty("visibility");
+    footer.style.removeProperty("visibility");
     for (const row of rows) {
       row.inert = false;
       row.style.removeProperty("visibility");
@@ -387,6 +375,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   backButton.addEventListener("click", async () => {
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
+    tick(280);
     panel.classList.add("is-returning");
     stopLogoMotion?.();
     stopLogoMotion = undefined;
@@ -643,4 +632,39 @@ function startBackgroundPatches(layer, motionPreference) {
   }
 
   return { fadeOut, resume };
+}
+
+// A short, pitched pulse for navigation. Audio starts on explicit opt-in.
+function setupSound(button) {
+  if (!window.AudioContext) {
+    button.hidden = true;
+    return () => {};
+  }
+
+  let audio;
+  let enabled = false;
+  function tick(frequency) {
+    if (!enabled) return;
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency * .55, now + .055);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(.065, now + .003);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .075);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .08);
+  }
+
+  button.addEventListener("click", () => {
+    audio ??= new AudioContext();
+    enabled = !enabled;
+    button.setAttribute("aria-pressed", String(enabled));
+    button.querySelector("span").textContent = enabled ? "On" : "Off";
+    if (enabled) audio.resume().then(() => tick(940));
+  });
+  return tick;
 }
