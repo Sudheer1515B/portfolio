@@ -51,7 +51,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const panelEasing = styles.getPropertyValue("--ease").trim();
   const exitEasing = styles.getPropertyValue("--exit-ease").trim();
   const footer = menu.querySelector(".menu-footer");
-  const transfer = menu.querySelector(".transfer");
   const tick = setupSound(footer.querySelector(".sound"));
   for (const row of rows) {
     row.addEventListener("pointerenter", () => tick(710));
@@ -198,7 +197,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     return Promise.allSettled(moves);
   }
 
-  async function playMenuExit(button) {
+  async function playMenuExit() {
     footer.style.visibility = "hidden";
     const reduce = motionPreference.matches;
     background.fadeOut(menuExitDuration);
@@ -223,12 +222,6 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     menuAnimations.push(...flights);
     await Promise.allSettled([expansion, ...flights.map(flight => flight.finished)]);
     panel.classList.add("corners-faded");
-    transfer.querySelector("span").textContent = button.textContent.trim();
-    transfer.hidden = false;
-    tick(960);
-    const readout = transfer.getAnimations({ subtree: true });
-    await Promise.allSettled(readout.map(animation => animation.finished));
-    transfer.hidden = true;
   }
 
   list.addEventListener("click", event => {
@@ -254,7 +247,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         motionPreference
       });
     }
-    panelArrival = playMenuExit(button);
+    panelArrival = playMenuExit();
 
     function finishBlink() {
       button.dataset.feedback = "on";

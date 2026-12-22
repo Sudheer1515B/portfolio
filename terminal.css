@@ -146,27 +146,6 @@ body::after {
 .sound span { color: #bdb9b6; }
 .sound[aria-pressed="true"] span,
 .menu-footer :is(button, a):is(:hover, :focus-visible) { color: var(--menu-orange); }
-.transfer {
-  position: absolute;
-  width: min(45vw, 32rem);
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  text-align: center;
-  font: 500 clamp(.75rem, 1.15vw, 1.25rem)/1 "IBM Plex Mono", monospace;
-  text-transform: uppercase;
-  text-shadow: var(--bloom);
-}
-.transfer::after {
-  content: "";
-  display: block;
-  margin-top: .85em;
-  height: 2em;
-  background: linear-gradient(var(--phosphor) 0 0) left / 0 100% no-repeat, #454444;
-  mask: repeating-linear-gradient(90deg, black 0 2.6%, transparent 2.6% 4%);
-  animation: readout 440ms steps(25) forwards;
-}
-@keyframes readout { to { background-size: 100% 100%, auto; } }
 .corner-square > .rolling-label {
   color: var(--phosphor);
   font-weight: 700;
@@ -230,7 +209,6 @@ body::after {
   }
   .section-list li { font-size: 1rem; }
   .menu-footer { grid-area: 4 / 1; font-size: .67rem; }
-  .transfer { width: 72vw; }
   #portfolio .detail-content h2 { font-size: clamp(1.55rem, 7.5vw, 3.25rem); }
   .log { display: none; }
 }
@@ -241,6 +219,6 @@ body::after {
   .corner-square:not(.is-expanded) { grid-area: 2 / 1; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #portfolio-title, .transfer::after { animation: none; }
+  #portfolio-title { animation: none; }
   .section-list button { transition: none; }
 }
