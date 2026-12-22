@@ -4,8 +4,17 @@
 }
 #intro { z-index: 1; }
 
+:root { --rolling-label-font-size: clamp(1.25rem, 3.2svh, 2.15rem); }
+
 #portfolio {
-  --menu-accent: #ff792c;
+  --menu-orange: #ff792c;
+  --projects-red: #ff4555;
+  --experiences-blue: #0099ff;
+  --skills-blue-dianne: #204852;
+  --contact-white: #fff;
+  --menu-accent: var(--menu-orange);
+  --rolling-label-width: calc(1.4 * var(--rolling-label-font-size));
+  --section-edge: calc(50% - var(--rolling-label-width));
   isolation: isolate;
   position: relative;
   min-height: 100vh;
@@ -16,6 +25,32 @@
   color: #f1f2ec;
   background: #000;
   font-family: "Michroma", sans-serif;
+}
+#portfolio.is-rippling::before,
+#portfolio.is-rippling::after,
+.section-list button.has-ripple[data-feedback="on"]::before,
+.corner-square.is-filled.has-ripple::before,
+.back-button.has-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ripple-color);
+  clip-path: var(--ripple-clip, inset(0 100% 0 0));
+  pointer-events: none;
+  z-index: -1;
+}
+#portfolio.is-rippling::before {
+  z-index: 4;
+  background: color-mix(in srgb, var(--ripple-color) 48%, black);
+  clip-path: var(--ripple-sides, inset(0 100% 0 0));
+}
+#portfolio.is-rippling::after {
+  z-index: 5;
+  background: color-mix(in srgb, var(--ripple-color) 85%, white);
+}
+.section-list button.has-ripple {
+  position: relative;
+  isolation: isolate;
 }
 .menu-layout {
   --side: min(40vw, 64svh, 40rem);
@@ -113,6 +148,7 @@
   background: white;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
+.section-list button[data-accent="--contact-white"][data-feedback="on"]::after { background: #080808; }
 .corner-square {
   position: relative;
   width: var(--side);
@@ -121,8 +157,8 @@
 .corner-square.is-expanded {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 50%;
+  left: var(--section-edge);
+  width: calc(100% - var(--section-edge));
   height: 100%;
   aspect-ratio: auto;
 }
@@ -130,6 +166,111 @@
   z-index: 2;
   background-color: var(--menu-accent);
 }
+.detail-content {
+  position: absolute;
+  box-sizing: border-box;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #55321f var(--menu-accent);
+  color: #17110d;
+  padding: clamp(1.2rem, 3.5vw, 4rem);
+  font: 450 1.05rem/1.5 "Oxanium", sans-serif;
+}
+.detail-content, #portfolio > .ascii-logo {
+  -webkit-mask-image: var(--content-mask, none);
+  mask-image: var(--content-mask, none);
+  animation: detail-in 320ms ease-out both;
+}
+.detail-content:focus { outline: none; }
+@keyframes detail-in { from { opacity: 0; } to { opacity: 1; } }
+
+#personnel { scrollbar-color: #363e18 var(--menu-accent); }
+#personnel h2 {
+  margin: 0;
+  font: 800 clamp(3.75rem, 8vw, 8rem)/.84 "Barlow Condensed", sans-serif;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+#personnel h2 span { display: block; }
+#personnel p { max-width: 49ch; margin: .65rem 0 .8rem; }
+#personnel .lead { font-size: clamp(1.15rem, 1.6vw, 1.6rem); margin-top: 1.2rem; }
+#personnel section { border-top: 1px solid #687e27; margin-top: 1.8rem; padding-top: .8rem; }
+#personnel h3, #personnel li { font: 500 .89rem/1.45 "IBM Plex Mono", monospace; }
+#personnel h3 { margin: 0 0 .65rem; text-transform: uppercase; letter-spacing: .07em; }
+#personnel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#personnel li { background: #17110d; color: var(--menu-accent); padding: .35rem .65rem; }
+
+.work-content h2,
+.work-content h3 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; }
+.work-content h2 {
+  font-size: clamp(2.25rem, 6vw, 7rem);
+  line-height: .9;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.work-content h3 { font-size: clamp(1.8rem, 3.3vw, 3.5rem); line-height: 1; }
+.work-content section { border-top: 1px solid #784022; margin-top: 2rem; padding-top: 1rem; }
+.work-content p { max-width: 50ch; margin: .65rem 0 .8rem; }
+.work-content .stack,
+.work-content a { font: 500 .89rem/1.45 "IBM Plex Mono", monospace; }
+.work-content a { color: inherit; text-underline-offset: .22em; }
+.work-content a:is(:hover, :focus-visible) { background: #17110d; color: var(--menu-accent); }
+#experiences:not([hidden]) { display: flex; flex-direction: column; }
+#experiences > footer { margin-top: auto; padding-top: 2rem; }
+
+.ascii-logo {
+  display: none;
+  margin: 0;
+  color: #f1f2ec;
+  font: 500 min(.9vw, 2.7svh, .95rem)/1 "IBM Plex Mono", monospace;
+}
+.ascii-logo[data-section-logo="personnel"] span:not(.ascii-apex),
+.ascii-logo[data-section-logo="skills"] { color: var(--menu-orange); }
+.ascii-logo .ascii-apex { position: relative; top: .32em; }
+.ascii-logo .ascii-glyph {
+  display: inline-block;
+  font: inherit;
+  pointer-events: none;
+}
+.ascii-logo[data-section-logo="projects"] { color: #f5e6cf; }
+.ascii-logo[data-section-logo="experiences"] { color: #a875ff; }
+#portfolio > .ascii-logo {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--section-edge) / 2);
+  translate: -50% -50%;
+}
+@media (width > 45rem) {
+  /* The widest ASCII mark spans about 35em. Leave room for the button and label. */
+  #portfolio > .ascii-logo:not(.contact-logos) {
+    font-size: min(.9vw, 2.7svh, .95rem, calc((50vw - var(--rolling-label-width) - 7.5rem) / 35));
+  }
+  #portfolio:has(#personnel:not([hidden])) > [data-section-logo="personnel"],
+  #portfolio:has(#projects:not([hidden])) > [data-section-logo="projects"],
+  #portfolio:has(#experiences:not([hidden])) > [data-section-logo="experiences"],
+  #portfolio:has(#skills:not([hidden])) > [data-section-logo="skills"],
+  #portfolio:has(#contact:not([hidden])) > [data-section-logo="contact"] { display: block; }
+}
+.contact-logos { font-size: min(.9vw, 1.8svh, .95rem); }
+.contact-logos pre { margin: 0 auto; width: max-content; font: inherit; }
+.contact-logos pre + pre { margin-top: 1.75em; }
+.contact-logos .gmail-deep-red { color: #c5221f; }
+.contact-logos .gmail-red { color: #ea4335; }
+.contact-logos .gmail-blue { color: #4285f4; }
+.contact-logos .gmail-yellow { color: #fbbc04; }
+.contact-logos .gmail-green { color: #34a853; }
+.contact-logos .whatsapp-light-green { color: #54cb65; }
+.contact-logos .whatsapp-green { color: #21b63e; }
+.contact-logos .whatsapp-white { color: #fff; }
+
 .back-button {
   position: absolute;
   z-index: 3;
@@ -177,7 +318,7 @@
   overflow: hidden;
   color: #100b08;
   font-family: var(--list-family, "Tektur"), sans-serif;
-  font-size: clamp(1.25rem, 3.2svh, 2.15rem);
+  font-size: var(--rolling-label-font-size);
   font-weight: var(--list-weight, 550);
   line-height: 1;
   text-transform: uppercase;
@@ -185,7 +326,7 @@
 .corner-square > .rolling-label {
   right: 100%;
   left: auto;
-  width: 1.4em;
+  width: var(--rolling-label-width);
   color: #fff;
 }
 .rolling-track {
@@ -253,6 +394,27 @@
   from { transform: rotate(-180deg) scale(.3); opacity: 0; }
   to { transform: rotate(0) scale(1); opacity: 1; }
 }
+@media (max-width: 45rem) {
+  #portfolio { --section-edge: 3.5rem; }
+  #portfolio:has(.detail-content[data-opening]) .back-button { left: .45rem; top: 1rem; translate: 0; }
+  .corner-square:has(.detail-content[data-opening]) .rolling-label { top: 5rem; }
+  .detail-content { padding: 1.2rem 1rem 2rem; }
+  .detail-content > .ascii-logo {
+    display: block;
+    width: max-content;
+    margin-bottom: 1.25rem;
+    padding: .65rem;
+    background: #0b0c0b;
+    font-size: min(.42rem, 1.25vw, 1.6svh);
+  }
+  #contact > .contact-logos {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font-size: min(.42rem, 1.05vw, 1.6svh);
+  }
+  #contact > .contact-logos pre + pre { margin-top: 0; }
+}
 @media (max-width: 36rem) {
   .menu-layout {
     --side: min(36vw, 64svh);
@@ -262,6 +424,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #portfolio-title, .section-list li, .corner-square i, .rolling-track, .back-button { animation: none; }
+  .detail-content, #portfolio > .ascii-logo { animation: none; }
   .corner-square i, .back-button { transition: none; }
   .rolling-cycle + .rolling-cycle { display: none; }
 }
