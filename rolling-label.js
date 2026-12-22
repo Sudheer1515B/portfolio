@@ -6,14 +6,10 @@ function startRollingLabel(viewport, label) {
   const cycle = document.createElement("div");
   cycle.className = "rolling-cycle";
 
-  if (viewport.hasAttribute("data-rolling-sample")) {
-    for (const character of label) {
-      const letter = document.createElement("span");
-      letter.textContent = character;
-      cycle.append(letter);
-    }
-  } else {
-    cycle.textContent = label;
+  for (const character of label) {
+    const letter = document.createElement("span");
+    letter.textContent = character;
+    cycle.append(letter);
   }
   track.append(cycle);
   viewport.replaceChildren(track);

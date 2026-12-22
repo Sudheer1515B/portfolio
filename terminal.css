@@ -47,8 +47,8 @@ body::after {
 #portfolio {
   --menu-orange: #ff730b;
   --section-edge: 50%;
-  --rolling-label-font-size: min(5.5vw, 8.5svh);
-  --rolling-label-width: calc(1.1 * var(--rolling-label-font-size));
+  --rolling-label-font-size: min(4.4vw, 6svh);
+  --rolling-label-width: calc(1.35 * var(--rolling-label-font-size));
 }
 .background-grid span { background: #242126; }
 .menu-layout {
@@ -142,15 +142,7 @@ body::after {
   text-shadow: var(--bloom);
   letter-spacing: .015em;
 }
-.corner-square .rolling-cycle {
-  writing-mode: vertical-rl;
-  height: max-content;
-  transform: rotate(180deg);
-  white-space: nowrap;
-  width: 100%;
-  padding: 1em 0 0;
-  line-height: var(--rolling-label-width);
-}
+.corner-square .rolling-cycle span { transform: none; }
 #portfolio > .ascii-logo { left: calc((var(--section-edge) - var(--rolling-label-width)) / 2 + 1.5rem); }
 .detail-content { font-family: "Oxanium", sans-serif; }
 .detail-content :is(h2, h3, h4) { text-transform: uppercase; }
@@ -174,7 +166,7 @@ body::after {
 @media (max-width: 45rem) {
   #portfolio {
     --section-edge: 3.5rem;
-    --rolling-label-font-size: min(3rem, calc((100svh - 5rem) / 12));
+    --rolling-label-font-size: min(2.5rem, calc((100svh - 5rem) / 16));
     --rolling-label-width: 3.5rem;
   }
   .menu-layout {
