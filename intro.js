@@ -115,15 +115,15 @@ async function playIntro() {
       Promise.all(reveals).then(() => report(`TITLE / ${title.textContent} visible`))
     ]);
     report("READY / Opening portfolio menu");
-    // Keep both dark intervals at 105 ms regardless of intro playback speed.
+    // The final disappearance lands on the same beat as the two blinks.
+    const brightness = getComputedStyle(log).opacity;
     const visibleMs = 148;
-    const darkMs = 105;
+    const beatMs = visibleMs + 105;
     await log.animate([
-      { visibility: "visible", easing: "step-end" },
-      { visibility: "hidden", offset: visibleMs / (visibleMs + darkMs), easing: "step-end" },
-      { visibility: "visible" }
-    ], { duration: visibleMs + darkMs, iterations: 2 }).finished;
-    await wait(222);
+      { opacity: brightness, easing: "step-end" },
+      { opacity: 0, offset: visibleMs / beatMs, easing: "step-end" },
+      { opacity: brightness }
+    ], { duration: beatMs, iterations: 2, endDelay: visibleMs }).finished;
     log.hidden = true;
     spinner.hidden = true;
     spinner.style.visibility = "hidden";

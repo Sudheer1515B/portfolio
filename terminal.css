@@ -115,6 +115,10 @@ body::after {
   color: #e3ecdb;
 }
 .corner-square.is-expanded i { color: var(--menu-accent); }
+.corner-square.is-expanded.corners-faded:not(.is-filled) {
+  z-index: 2;
+  background: var(--screen);
+}
 .menu-footer {
   grid-area: 3 / 1 / 4 / 3;
   align-self: end;

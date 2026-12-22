@@ -137,23 +137,19 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     advance();
   }
 
-  async function slideSelection(row) {
-    if (!motionPreference.matches) {
-      const distance = panel.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      if (distance > 0) {
-        const slide = row.animate([
-          { translate: "0 0" },
-          { translate: `${distance + 1}px 0` }
-        ], { delay: 40, duration: menuExitDuration, easing: exitEasing, fill: "forwards" });
-        menuAnimations.push(slide);
-        await slide.finished;
-      }
-    }
+  function slideSelection(button) {
+    const row = button.closest("li");
+    const distance = panel.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    if (distance <= 0) return;
+    const slide = row.animate([
+      { translate: "0 0" },
+      { translate: `${distance + 1}px 0` }
+    ], { duration: 3 * frameDuration, easing: exitEasing, fill: "forwards" });
+    menuAnimations.push(slide);
   }
 
-  async function finishPanel(button, slide) {
+  function finishPanel(button) {
     panel.classList.add("is-filled");
-    if (slide) await slide;
     button.closest("li").style.visibility = "hidden";
     clearFeedback();
     selectedButton = button;
@@ -272,10 +268,8 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     function finishBlink() {
       button.dataset.feedback = "on";
       panelArrival.then(() => {
-        let slide;
-        playSquareFeedback([0, 1, 2], () => finishPanel(button, slide), () => {
-          slide = slideSelection(button.closest("li"));
-        });
+        slideSelection(button);
+        playSquareFeedback([0, 1, 2], () => finishPanel(button));
       });
     }
 
