@@ -1,15 +1,21 @@
+#portfolio:has(#skills[data-opening]) .back-button::before { background: #f1f2ec; }
+.section-list button[aria-controls="skills"][data-feedback="on"]:not(.has-ripple) { color: #f1f2ec; }
+#skills {
+  color: #f1f2ec;
+  scrollbar-color: var(--menu-orange) var(--skills-blue-dianne);
+}
 #skills h2, #skills h4 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; }
 #skills h2 { margin: 0; font-size: clamp(4.5rem, 8vw, 9rem); letter-spacing: -.035em; line-height: .9; }
 #skills .lead { font-size: clamp(1.15rem, 1.6vw, 1.6rem); max-width: 34em; }
-#skills section { border-top: 1px solid #784022; margin-top: 2rem; padding-top: .8rem; }
+#skills section { border-top: 1px solid var(--menu-orange); margin-top: 2rem; padding-top: .8rem; }
 #skills h3, #skills dt, #skills a, #skills .result span { font: 500 .89rem/1.45 "IBM Plex Mono", monospace; }
 #skills h3 { margin: 0 0 1rem; text-transform: uppercase; letter-spacing: .07em; }
 #skills h4 { margin: 1.2rem 0 .35rem; font-size: clamp(1.75rem, 2.5vw, 3rem); line-height: 1; }
 #skills p { margin: .65rem 0 .8rem; max-width: 52ch; }
-#skills a { display: inline-block; color: inherit; text-underline-offset: .22em; padding-block: .35rem; }
-#skills a:hover, #skills a:focus-visible { background: #17110d; color: var(--menu-accent); }
+#skills a { display: inline-block; color: inherit; text-decoration-color: var(--menu-orange); text-underline-offset: .22em; padding-block: .35rem; }
+#skills a:hover, #skills a:focus-visible { background: #17110d; color: var(--menu-orange); }
 #skills .result { display: flex; gap: 1rem; align-items: center; padding: .9rem 1rem; background: #0b0c0b; color: #efeee7; }
-#skills .result strong { font: 800 clamp(3.1rem, 5vw, 6rem)/.95 "Barlow Condensed", sans-serif; color: var(--menu-accent); }
+#skills .result strong { font: 800 clamp(3.1rem, 5vw, 6rem)/.95 "Barlow Condensed", sans-serif; color: var(--menu-orange); }
 #skills dl { display: grid; grid-template-columns: auto 1fr; gap: .65rem 1rem; }
 #skills dd { margin: 0; }
 @media (max-width: 45rem) {

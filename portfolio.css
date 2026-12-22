@@ -4,12 +4,17 @@
 }
 #intro { z-index: 1; }
 
+:root { --rolling-label-font-size: clamp(1.25rem, 3.2svh, 2.15rem); }
+
 #portfolio {
   --menu-orange: #ff792c;
   --projects-red: #ff4555;
   --experiences-blue: #0099ff;
+  --skills-blue-dianne: #204852;
   --contact-white: #fff;
   --menu-accent: var(--menu-orange);
+  --rolling-label-width: calc(1.4 * var(--rolling-label-font-size));
+  --section-edge: calc(50% - var(--rolling-label-width));
   isolation: isolate;
   position: relative;
   min-height: 100vh;
@@ -152,8 +157,8 @@
 .corner-square.is-expanded {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 50%;
+  left: var(--section-edge);
+  width: calc(100% - var(--section-edge));
   height: 100%;
   aspect-ratio: auto;
 }
@@ -230,14 +235,24 @@
 .ascii-logo[data-section-logo="personnel"] span:not(.ascii-apex),
 .ascii-logo[data-section-logo="skills"] { color: var(--menu-orange); }
 .ascii-logo .ascii-apex { position: relative; top: .32em; }
+.ascii-logo .ascii-glyph {
+  display: inline-block;
+  font: inherit;
+  pointer-events: none;
+}
+.ascii-logo[data-section-logo="projects"] { color: #f5e6cf; }
 .ascii-logo[data-section-logo="experiences"] { color: #a875ff; }
 #portfolio > .ascii-logo {
   position: absolute;
   top: 50%;
-  left: 25%;
+  left: calc(var(--section-edge) / 2);
   translate: -50% -50%;
 }
 @media (width > 45rem) {
+  /* The widest ASCII mark spans about 35em. Leave room for the button and label. */
+  #portfolio > .ascii-logo:not(.contact-logos) {
+    font-size: min(.9vw, 2.7svh, .95rem, calc((50vw - var(--rolling-label-width) - 7.5rem) / 35));
+  }
   #portfolio:has(#personnel:not([hidden])) > [data-section-logo="personnel"],
   #portfolio:has(#projects:not([hidden])) > [data-section-logo="projects"],
   #portfolio:has(#experiences:not([hidden])) > [data-section-logo="experiences"],
@@ -303,7 +318,7 @@
   overflow: hidden;
   color: #100b08;
   font-family: var(--list-family, "Tektur"), sans-serif;
-  font-size: clamp(1.25rem, 3.2svh, 2.15rem);
+  font-size: var(--rolling-label-font-size);
   font-weight: var(--list-weight, 550);
   line-height: 1;
   text-transform: uppercase;
@@ -311,7 +326,7 @@
 .corner-square > .rolling-label {
   right: 100%;
   left: auto;
-  width: 1.4em;
+  width: var(--rolling-label-width);
   color: #fff;
 }
 .rolling-track {
@@ -380,7 +395,7 @@
   to { transform: rotate(0) scale(1); opacity: 1; }
 }
 @media (max-width: 45rem) {
-  .corner-square.is-expanded:has(.detail-content[data-opening]) { left: 4rem; width: calc(100% - 4rem); }
+  #portfolio { --section-edge: 3.5rem; }
   #portfolio:has(.detail-content[data-opening]) .back-button { left: .45rem; top: 1rem; translate: 0; }
   .corner-square:has(.detail-content[data-opening]) .rolling-label { top: 5rem; }
   .detail-content { padding: 1.2rem 1rem 2rem; }

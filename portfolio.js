@@ -62,6 +62,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   let selectedButton;
   let selectedContent;
   let stopRolling;
+  let stopLogoMotion;
   let rippleOrigin;
   let finishRipple;
   let timer;
@@ -152,6 +153,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         selectedContent.hidden = false;
         selectedContent.scrollTop = 0;
         selectedContent.focus({ preventScroll: true });
+        stopLogoMotion = startLogoMotion(menu, selectedContent, motionPreference);
       } else {
         label.focus({ preventScroll: true });
       }
@@ -386,6 +388,8 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     if (backButton.hidden || backButton.disabled) return;
     backButton.disabled = true;
     panel.classList.add("is-returning");
+    stopLogoMotion?.();
+    stopLogoMotion = undefined;
     if (rippleOrigin) {
       finishRipple?.();
       finishRipple = playAccentRipple(menu, {
