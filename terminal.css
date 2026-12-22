@@ -41,7 +41,7 @@ body::after {
 .log {
   font-size: clamp(.58rem, .75vw, .88rem);
   opacity: .6;
-  max-height: 12svh;
+  max-height: 32svh;
 }
 .log li:last-child { color: var(--phosphor); }
 #portfolio {

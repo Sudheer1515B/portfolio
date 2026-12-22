@@ -54,7 +54,7 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
   const halfBlink = 60;
   const phaseCount = 6;
   const menuExitDuration = 450;
-  const frameDuration = 105;
+  const frameDuration = 150;
   const menuAnimations = [];
   let panelArrival;
   let activeButton;
@@ -137,8 +137,24 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     advance();
   }
 
-  function finishPanel(button) {
+  async function slideSelection(row) {
+    if (!motionPreference.matches) {
+      const distance = panel.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      if (distance > 0) {
+        const slide = row.animate([
+          { translate: "0 0" },
+          { translate: `${distance + 1}px 0` }
+        ], { delay: 40, duration: menuExitDuration, easing: exitEasing, fill: "forwards" });
+        menuAnimations.push(slide);
+        await slide.finished;
+      }
+    }
+  }
+
+  async function finishPanel(button, slide) {
     panel.classList.add("is-filled");
+    if (slide) await slide;
+    button.closest("li").style.visibility = "hidden";
     clearFeedback();
     selectedButton = button;
     stopRolling = startRollingLabel(label, button.textContent.trim());
@@ -153,12 +169,12 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         block.animate([
           { clipPath: "inset(0 100% 0 0)", opacity: 0 },
           { clipPath: "inset(0 0 0 0)", opacity: 1 }
-        ], { duration: 340, delay: index * 85, easing: panelEasing, fill: "backwards" });
+        ], { duration: 400, delay: index * 100, easing: panelEasing, fill: "backwards" });
       });
     }
   }
 
-  function playSquareFeedback(frames, finish) {
+  function playSquareFeedback(frames, finish, onExclamation) {
     if (motionPreference.matches) {
       finish();
       return;
@@ -166,7 +182,9 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
 
     let index = 0;
     function advanceFrame() {
-      drawFrame(frames[index++]);
+      const frame = frames[index++];
+      if (frame === 1) onExclamation?.();
+      drawFrame(frame);
       timer = setTimeout(index < frames.length ? advanceFrame : finish, frameDuration);
     }
     advanceFrame();
@@ -191,22 +209,31 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     return Promise.allSettled(moves);
   }
 
-  async function playMenuExit() {
+  async function playMenuExit(selectedRow) {
     footer.style.visibility = "hidden";
     const reduce = motionPreference.matches;
     background.fadeOut(menuExitDuration);
     const expansion = expandPanel(reduce);
-    heading.style.visibility = "hidden";
     for (const row of rows) row.inert = true;
     if (reduce) {
+      heading.style.visibility = "hidden";
       panel.classList.add("corners-faded");
       for (const row of rows) row.style.visibility = "hidden";
       return;
     }
 
-    const flights = rows.map((row, index) => row.animate([
+    menuAnimations.push(heading.animate({ opacity: [1, 0, 1, 0] }, {
+      duration: 225, easing: "steps(3, end)", fill: "forwards"
+    }));
+    const selectedIndex = rows.indexOf(selectedRow);
+    // Let the bottom row clear the way before the rows above it drop.
+    const exitOrder = [
+      ...rows.slice(0, selectedIndex),
+      ...rows.slice(selectedIndex + 1).reverse()
+    ];
+    const flights = exitOrder.map((row, index) => row.animate([
       { translate: "0 0" },
-      { translate: "105vw 0" }
+      { translate: index < selectedIndex ? "-100vw 0" : "0 100vh" }
     ], {
       duration: menuExitDuration,
       delay: 150 + index * 62,
@@ -240,12 +267,15 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
         motionPreference
       });
     }
-    panelArrival = playMenuExit();
+    panelArrival = playMenuExit(button.closest("li"));
 
     function finishBlink() {
       button.dataset.feedback = "on";
       panelArrival.then(() => {
-        playSquareFeedback([0, 1, 2], () => finishPanel(button));
+        let slide;
+        playSquareFeedback([0, 1, 2], () => finishPanel(button, slide), () => {
+          slide = slideSelection(button.closest("li"));
+        });
       });
     }
 
@@ -400,15 +430,13 @@ function enableSelectionFeedback(list, heading, panel, motionPreference, backgro
     stopRolling = undefined;
     await shrinkPanel();
     panel.classList.remove("is-filled");
-    const frames = motionPreference.matches ? [2, 1, 0] : [2, 1];
-    playSquareFeedback(frames, () => {
-      restoreMenu();
-      if (motionPreference.matches) return;
+    if (motionPreference.matches) return restoreMenu();
+    playSquareFeedback([2, 1], () => {
       blinkThreeTimes(lit => {
         if (lit) drawFrame(0);
         else clearSquare();
       }, clearSquare);
-    });
+    }, restoreMenu);
   });
 }
 

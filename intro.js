@@ -115,12 +115,15 @@ async function playIntro() {
       Promise.all(reveals).then(() => report(`TITLE / ${title.textContent} visible`))
     ]);
     report("READY / Opening portfolio menu");
-    const logFrames = reducedMotion ? { opacity: [1, 0] } : {
-      opacity: [1, 0, 1, 1],
-      offset: [0, .3, .55, 1],
-      easing: "steps(1, end)"
-    };
-    await animateIntro(log, logFrames, { duration: 420 }).finished;
+    // Keep both dark intervals at 105 ms regardless of intro playback speed.
+    const visibleMs = 148;
+    const darkMs = 105;
+    await log.animate([
+      { visibility: "visible", easing: "step-end" },
+      { visibility: "hidden", offset: visibleMs / (visibleMs + darkMs), easing: "step-end" },
+      { visibility: "visible" }
+    ], { duration: visibleMs + darkMs, iterations: 2 }).finished;
+    await wait(222);
     log.hidden = true;
     spinner.hidden = true;
     spinner.style.visibility = "hidden";
