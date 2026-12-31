@@ -38,6 +38,7 @@
         <li><button type="button" data-accent="--signal" aria-controls="personnel">Personnel Info</button></li>
         <li><button type="button" data-accent="--projects-red" aria-controls="projects">Projects</button></li>
         <li><button type="button" data-accent="--experiences-blue" aria-controls="experiences">Experiences</button></li>
+        <li><button type="button" data-accent="--research-navy" aria-controls="research">Research</button></li>
         <li><button type="button" data-accent="--skills-blue-dianne" aria-controls="skills">Skills</button></li>
         <li><button type="button" data-accent="--contact-white" aria-controls="contact">Contact</button></li>
       </ul>
@@ -47,10 +48,12 @@
         <div class="rolling-label" role="heading" aria-level="2" tabindex="-1" hidden></div>
         <article id="personnel" class="detail-content" aria-labelledby="personnel-title" tabindex="-1" hidden>
           <h2 id="personnel-title"><span>Sudheer</span> <span>Krishna</span></h2>
-          <p class="lead">Second-year Electronics and Communication Engineering undergraduate at Rajalakshmi Engineering College.</p>
+          <p class="lead">I’m a second-year Electronics and Communication Engineering student at Rajalakshmi Engineering College, Chennai.</p>
+          <p>I build software, embedded systems and occasionally things that require a soldering iron before they compile.</p>
           <section>
             <h3>What drives me</h3>
-            <p>I’ve always wanted to play a pivotal role in something big enough to change how the world works. I like working where hardware meets software, figuring out why a system behaves the way it does and how to make it better.</p>
+            <p>I’ve always wanted to play a pivotal role in something big enough to change how the world works. I like digging beneath abstractions to see how things work and turning what I learn into something useful.</p>
+            <p>My interests include systems programming, microcontrollers, machine learning, computational engineering and hardware-software integration.</p>
           </section>
           <section>
             <h3>Open to</h3>
@@ -70,6 +73,38 @@
             <p class="stack">Flutter Web · Python · FastAPI · SQLite</p>
             <a href="https://github.com/Sudheer1515B/Athena">Athena on GitHub</a>
           </section>
+          <section>
+            <h3>HDJACKFLASH</h3>
+            <p>I built a wearable interface that turns finger movements and hand orientation into computer inputs. It combines flex sensors, inertial sensing and capacitive touch so I can control a mouse and manipulate objects in 3D environments. I’m also exploring how gestures could work in virtual reality and how AI agents could respond to body language.</p>
+            <p class="stack">ESP32 · C++ · MPU6050 · Embedded Systems · HCI</p>
+          </section>
+          <section>
+            <h3>SEM Image Restoration</h3>
+            <p>I developed a deep learning pipeline to restore degraded scanning electron microscope images for semiconductor inspection. I experimented with NAFNet-based architectures, reconstruction techniques and prediction averaging to recover fine structural details while reducing noise and reconstruction artefacts.</p>
+            <p class="stack">Python · PyTorch · NAFNet · Computer Vision</p>
+            <a href="https://github.com/Sudheer1515B/lsa-restoration-final">Wafer restoration on GitHub</a>
+          </section>
+          <section>
+            <h3>ResQNet</h3>
+            <p>I worked on an ambulance dispatch system that uses location data and AI-assisted decisions to match emergency requests with available ambulances. It combines a mobile app, a backend dispatch service and locally hosted language models.</p>
+            <p class="stack">Flutter · FastAPI · LangGraph · Ollama · SQLite</p>
+          </section>
+          <section>
+            <h3>BigBroCLI</h3>
+            <p>I built an interactive terminal monitor in Rust for remote Linux machines. It connects over SSH and reads resource usage directly from <code>/proc</code>, so the remote machine doesn’t need a dedicated monitoring agent.</p>
+            <p class="stack">Rust · Ratatui · SSH · Linux</p>
+          </section>
+          <section>
+            <h3>Monolith</h3>
+            <p>I built a macOS command-line utility that brings installed applications and available package updates into one view. It combines native macOS system profiling tools with Homebrew.</p>
+            <p class="stack">Rust · macOS · Homebrew · CLI</p>
+          </section>
+          <section>
+            <h3>STM32 MIDI Conversion</h3>
+            <p class="stack">Work in Progress</p>
+            <p>I reverse-engineered the keyboard matrix of a Casio CTK-1300 and connected it to an STM32 microcontroller to detect individual key presses. I’m now turning the keyboard into a USB MIDI controller while keeping the original key assembly.</p>
+            <p class="stack">STM32 · C++ · TinyUSB · Reverse Engineering</p>
+          </section>
         </article>
         <article id="experiences" class="detail-content work-content" aria-labelledby="experiences-title" tabindex="-1" hidden>
           <h2 id="experiences-title">Experiences</h2>
@@ -78,7 +113,38 @@
             <p>I built <strong>Athena</strong>, an internal tool that replays drone flight logs as repeatable hardware bench tests and tracks the results across runs.</p>
             <a href="https://github.com/Sudheer1515B/Athena">Athena on GitHub</a>
           </section>
+          <section>
+            <h3>Vayuthon 2026</h3>
+            <p class="stack"><strong>Best Innovation Award</strong> · December 2026<br>Chalapathi University, Andhra Pradesh</p>
+            <p>My team, MAXTAC, won the Best Innovation Award for our wearable gesture-based human-computer interface. I worked on the embedded electronics, sensor integration, firmware and hardware prototypes.</p>
+          </section>
+          <section>
+            <h3>KLA I4C 2026</h3>
+            <p class="stack"><strong>Round 2 Qualifier</strong> · 2026</p>
+            <p>Our semiconductor image restoration solution advanced to the second round. I experimented with deep neural network architectures, training strategies and metrics for measuring how well the models reconstructed degraded microscopy images.</p>
+          </section>
           <footer>This list is incomplete, You can help expand it :)</footer>
+        </article>
+        <article id="research" class="detail-content work-content" aria-labelledby="research-title" tabindex="-1" hidden>
+          <h2 id="research-title">Research</h2>
+          <section>
+            <h3>Prediction Averaging for SEM Image Restoration</h3>
+            <p class="stack status"><strong>Research Manuscript</strong> · 2026</p>
+            <p>I investigated whether averaging predictions across geometric transformations could improve semiconductor image restoration without additional model training. I evaluated reconstruction fidelity and perceptual quality across 297 image patches using PSNR, SSIM and LPIPS.</p>
+            <p class="stack">Deep Learning · Image Reconstruction · Semiconductor Inspection · Test-Time Augmentation</p>
+          </section>
+          <section>
+            <h3>Junction Temperature Estimation for Localized Chip Cooling</h3>
+            <p class="stack status"><strong>Research Manuscript</strong> · 2026</p>
+            <p>I investigated reduced-order thermal models for estimating semiconductor junction temperatures when cooling varies across a chip. I studied localised heat extraction, lateral heat spreading and finite-thickness effects to reduce the need for repeated computational fluid dynamics (CFD) simulations.</p>
+            <p class="stack">Heat Transfer · Numerical Modelling · Semiconductor Thermal Management · Computational Engineering</p>
+          </section>
+          <section>
+            <h3>Automated Algorithm Discovery</h3>
+            <p class="stack status"><strong>Ongoing Research</strong></p>
+            <p>Can computational search discover efficient arithmetic algorithms and find reusable patterns in smaller problems? I’m exploring how to minimise operations in arithmetic computation graphs and whether the resulting algorithms generalise to larger problems.</p>
+            <p class="stack">Program Synthesis · Computational Search · Algorithm Design · Mathematical Optimisation</p>
+          </section>
         </article>
         <article id="skills" class="detail-content" aria-labelledby="skills-title" tabindex="-1" hidden>
           <h2 id="skills-title">SKILLS</h2>
@@ -101,10 +167,22 @@
           <section>
             <h3>Toolkit</h3>
             <dl>
-              <dt>Systems</dt><dd>C, Rust</dd>
-              <dt>Imaging</dt><dd>Python, NAFNet</dd>
-              <dt>Hardware</dt><dd>Embedded C, Arduino, ESP32, Verilog</dd>
-              <dt>Applications</dt><dd>Dart, Flutter</dd>
+              <dt>Programming languages</dt>
+              <dd>Rust · C · C++ · Python · Dart · Assembly · Embedded C</dd>
+              <dt>Embedded systems</dt>
+              <dd>ESP32 · STM32 · Arduino · 8051 · ARM Microcontrollers · Verilog</dd>
+              <dt>Communication protocols</dt>
+              <dd>UART · SPI · I²C · USB · SSH</dd>
+              <dt>Artificial intelligence and machine learning</dt>
+              <dd>PyTorch · Computer Vision · Image Restoration · NAFNet · Deep Learning · Local LLM Inference · AI Agents</dd>
+              <dt>Software development</dt>
+              <dd>Flutter · FastAPI · SQLite · Ratatui · LangGraph · REST APIs</dd>
+              <dt>Systems and infrastructure</dt>
+              <dd>Linux · macOS · Docker · Git · Bash · SSH · llama.cpp</dd>
+              <dt>Electronics and hardware</dt>
+              <dd>Circuit Prototyping · Sensor Integration · Soldering · Hardware Debugging · Reverse Engineering · Firmware Development</dd>
+              <dt>Research interests</dt>
+              <dd>Systems Programming · Embedded Systems · Computational Engineering · Semiconductor Technology · Algorithm Discovery · Human-Computer Interaction · Machine Learning</dd>
             </dl>
           </section>
           <section>
@@ -234,6 +312,41 @@
              ####  #################    ###
                     ##################
                      ##############</pre>
+    <pre class="ascii-logo" data-section-logo="research" role="img" aria-label="The Radiance in ASCII art">                                                      #
+                                                      #
+              :                            #         +#+         #                            :
+    *         ++       :                   #:        ###        :#                   :       ++         *
+   #          :#       #:   ::            :#*        ###        *#:            ::   :#       #:          #
+  +#     #     #+      #*   +*            +##       *###*       ##+            *+   *#      +#     #     #+
+  *#     #     ##      ##   :#            *##:      #####      :##*            #:   ##      ##     #     #*
+  *#:    #*     ##     +#+   #*           +###     :#####:     ###+           *#   +#+     ##     *#    :#*
+  :##    ##+    *##:    ##   ##           :###     #######     ###:           ##   ##    :##*    +##    ##:
+   ##+   :##:    ###*   ###  +##           ####    #######    ####           ##+  ###   *###    :##:   +##
+   *##:   ###     ####   ###  ###    *:    ####    #######    ####    :*    ###  ###   ####     ###   :##*
+    ###+   ###:   :####*  ### :###:  :# :# ####*    #####    *#### #: #:  :###: ###  *####:   :###   +###
+ :   ###*   ####   :######  *# +####  ## #* ###     #####     ### *# ##  ####+ #*  ######:   ####   *###   :
+ #    ####   *###+   #######+ : :####: ##:# ####    #####    #### #:## :####: : +#######   +###*   ####    #
+ ##+   #####   ####   +########+++*####+##   ###*###:###:###*###   ##+####*+++########+   ####   #####   +##
+  ###:  +#####:  +###   +#######+##:*##*+##  #######+###+#######  ##+*##*:##+#######+   ###+  :#####+  :###
+   +###:  #######+  :**   :######:###++:  *########:#####:########*  :++###:######:   **:  +#######  :###+
+  +  +###+  *########*:       :*#*:#########+###################+#########:*#*:       :*########*  +###+  +
+  *#    +###:  *#########**+  :+*##*########  *###############*  ########*##*+:  +**#########*  :###+    #*
+   ##*     :+##*: :+######*##################   #############   ##################*######+: :*##+:     *##
+    ####+  +#*+::::    :+*#*:+++########+####+  #############  +####+########+++:*#*+:    ::::+*#+  +####
+     :#####+  +*#################+   *##+ *#### ###:     :### ####* +##*   +#################*+  +#####:
+        +######+:    ::+**###*****+*+:###:  :*##+**       **+##*:  :###:+*+*****###**+::    :+######+
+              ::::       :+*########## ###*     :+         +:     *### ##########*+:       ::::
+        :*#******###################: *##*#*  :               :  *#*##* :###################******#*:
+            +###################*: ++####*+###: +*:       :*+ :###+*####++ :*###################+
+    :**:          :++******+:   #++*###+###:########     ########:###+###*++#   :+******++:          :**:
+       :*######*++:   :::+:+*#####*+  :#### #### ###*   *### #### ####:  +*#####*+:+:::   :++*######*:
+             :++++++++++*#########:  #####+:###+**#### ####**+###:+#####  :#########*++++++++++:
+           *###**############*++   +#####: **+*#*#:##   ##:#*#*+** :#####+   ++*############**###*
+                :::++++++:+*##+  *#####+##  ###*   +#* *#+   *###  ##+#####*  +##*+:++++++:::
+                   +########: :######+*##  ####     ## ##     ####  ##*+######: :########+
+          :  ::*#########+ :######*+####  ###:     *## ##*     :###  ####+*######: +#########*::  :
+          :*########*:   +###*+   *###: ##+         ## ##         +## :###*   +*###+   :*########*:
+                                 ++                  : :                  ++</pre>
     <pre class="ascii-logo" data-section-logo="skills" role="img" aria-label="Marathon logo in ASCII art">                    ##############
                 ######################
              ##########        ##########

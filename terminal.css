@@ -148,6 +148,13 @@ body::after {
 }
 .corner-square .rolling-cycle span { transform: none; }
 #portfolio > .ascii-logo { left: calc((var(--section-edge) - var(--rolling-label-width)) / 2 + 1.5rem); }
+/* The wings span 109 monospace columns. Reserve room for the back button and rail. */
+#portfolio > .ascii-logo[data-section-logo="research"] {
+  font-size: min(1rem, 2.4svh, calc((50vw - var(--rolling-label-width) - 7.5rem) / 66));
+}
+#research > .ascii-logo {
+  font-size: calc((100vw - 5.5rem) / 68);
+}
 .detail-content { font-family: "Oxanium", sans-serif; }
 .detail-content :is(h2, h3, h4) { text-transform: uppercase; }
 .detail-content section { border-color: currentColor; }
@@ -165,7 +172,7 @@ body::after {
   letter-spacing: .02em;
   margin: 0 0 .85em;
 }
-#portfolio #skills section h3 { color: var(--phosphor); }
+#portfolio :is(#skills, #research) section h3 { color: var(--phosphor); }
 #portfolio .detail-content a { overflow-wrap: anywhere; }
 @media (max-width: 45rem) {
   #portfolio {
